@@ -1,0 +1,13 @@
+[
+  {"name": "id", "type": "INTEGER", "mode": "REQUIRED"},
+  {"name": "room_type", "type": "STRING", "mode": "NULLABLE"},
+  {"name": "accommodates", "type": "INTEGER", "mode": "NULLABLE"},
+  {"name": "bathrooms", "type": "FLOAT", "mode": "NULLABLE"},
+  {"name": "cancellation_policy", "type": "STRING", "mode": "NULLABLE"},
+  {"name": "cleaning_fee", "type": "BOOLEAN", "mode": "NULLABLE"},
+  {"name": "instant_bookable", "type": "STRING", "mode": "NULLABLE"},
+  {"name": "review_scores_rating", "type": "FLOAT", "mode": "NULLABLE"},
+  {"name": "bedrooms", "type": "FLOAT", "mode": "NULLABLE"},
+  {"name": "beds", "type": "FLOAT", "mode": "NULLABLE"},
+  {"name": "log_price", "type": "FLOAT", "mode": "NULLABLE"}
+]

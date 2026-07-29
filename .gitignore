@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Notebook
+.ipynb_checkpoints/
+
+# Generated model artifacts
+artifacts/*.joblib
+artifacts/*.json
+!artifacts/README.md
+
+# Local output
+outputs/
+*.log
+
+# Credentials and environment
+.env
+*.key
+*.pem
+service-account*.json
+application_default_credentials.json
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

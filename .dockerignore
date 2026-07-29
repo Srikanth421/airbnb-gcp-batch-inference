@@ -1,0 +1,12 @@
+.git
+.github
+.ipynb_checkpoints
+data
+docs
+notebooks
+outputs
+scripts
+tests
+*.md
+__pycache__
+*.pyc
