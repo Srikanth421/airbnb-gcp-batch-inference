@@ -130,6 +130,139 @@ Execute the already-deployed Cloud Run Job:
 
 The script waits for completion and then lists the generated prediction files.
 
+## What happens when you trigger the inference pipeline
+
+Running `run_demo.ps1` or `run_demo.sh` starts one finite Cloud Run Job
+execution. The deployed container does not train the model and does not expose
+a web server.
+
+```text
+Command line
+    |
+    v
+Cloud Run Job execution
+    |
+    +--> read the current SQL file from Cloud Storage
+    +--> query the selected feature rows from BigQuery
+    +--> load the fitted joblib pipeline from the container
+    +--> validate, preprocess, and predict
+    +--> convert log-price predictions with exp()
+    +--> write a versioned CSV to Cloud Storage
+    +--> record status and structured logs
+```
+
+### Step 1 — Cloud Run creates an execution
+
+The command:
+
+```powershell
+gcloud run jobs execute airbnb-batch-inference `
+  --project YOUR_PROJECT_ID `
+  --region northamerica-northeast2 `
+  --wait
+```
+
+creates a new execution of the already-deployed job. `--wait` keeps the terminal
+attached until the execution succeeds or fails. Cloud Run records the execution
+separately, so repeated classroom runs have independent status and logs.
+
+### Step 2 — Cloud Run starts the inference container
+
+Cloud Run pulls the image from Artifact Registry and starts one task with the
+configured CPU, memory, environment variables, and dedicated service account.
+The image contains:
+
+- Python and the pinned inference dependencies;
+- `inference/main.py`;
+- the fitted `model_pipeline_v1.joblib`;
+- model metadata.
+
+The service account—not the student's personal credentials—is used when the
+running container accesses BigQuery and Cloud Storage.
+
+### Step 3 — The job reads the current query
+
+The container downloads:
+
+```text
+gs://YOUR_BUCKET/config/inference_query.sql
+```
+
+It substitutes the validated `PROJECT_ID` and `BQ_DATASET` placeholders. Because
+the query is read at execution time, you can change the scoring population and
+run the same deployed image again without rebuilding it.
+
+### Step 4 — BigQuery selects the inference batch
+
+The rendered query reads the required property features from
+`model_demo.airbnb_raw`. Its `WHERE`, `ORDER BY`, and `LIMIT` clauses determine
+which properties are scored.
+
+The job then verifies that:
+
+- the query returned at least one row;
+- every required feature column is present;
+- every row has a property `id`.
+
+The historical `log_price` target is deliberately excluded from the inference
+query.
+
+### Step 5 — The serialized pipeline scores the rows
+
+The job loads the fitted pipeline from the container. For every selected row,
+the pipeline applies the same numerical imputation, scaling, categorical
+imputation, and one-hot encoding learned during training, followed by the
+selected regression model.
+
+The model returns `predicted_log_price`. The job calculates:
+
+```python
+predicted_price = exp(predicted_log_price)
+```
+
+to reverse the target transformation.
+
+### Step 6 — A prediction artifact is created
+
+The result contains:
+
+- source property `id`;
+- `predicted_log_price`;
+- converted `predicted_price`;
+- model version;
+- UTC scoring time;
+- unique run ID.
+
+The job writes the CSV to a new object:
+
+```text
+gs://YOUR_BUCKET/predictions/<timestamp>-<run-id>/predictions.csv
+```
+
+The upload uses a no-overwrite precondition. A run cannot silently replace a
+previous prediction file.
+
+### Step 7 — The execution finishes with observable evidence
+
+Structured log events identify when the job:
+
+1. starts;
+2. loads the query;
+3. receives the BigQuery rows;
+4. loads the model;
+5. writes the output; and
+6. completes or fails.
+
+During the demonstration, students can connect the command-line action to four
+managed resources in the Google Cloud console:
+
+| Console view | What students can observe |
+|---|---|
+| Cloud Run > Jobs | Job configuration and every execution |
+| Cloud Logging | Row count, model version, query hash, output URI, and errors |
+| BigQuery | Source table, query job, schema, and selected data |
+| Cloud Storage | Editable query file and durable prediction CSVs |
+
 ## Output schema
 
 Every output file includes:
