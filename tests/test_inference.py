@@ -60,9 +60,9 @@ class InferenceTests(unittest.TestCase):
         )
 
     def test_render_query_replaces_controlled_identifiers(self):
-        template = "SELECT * FROM `{{PROJECT_ID}}.{{BQ_DATASET}}.airbnb_raw`"
+        template = "SELECT * FROM `{{PROJECT_ID}}.{{BQ_DATASET}}.airbnb_inference`"
         rendered = inference.render_query(template, "demo-project", "model_demo")
-        self.assertIn("`demo-project.model_demo.airbnb_raw`", rendered)
+        self.assertIn("`demo-project.model_demo.airbnb_inference`", rendered)
 
     def test_render_query_rejects_invalid_identifier(self):
         with self.assertRaises(ValueError):

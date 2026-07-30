@@ -13,6 +13,10 @@ artifacts/*.joblib
 artifacts/*.json
 !artifacts/README.md
 
+# Generated train/validation/test outputs
+data/airbnb_inference.csv
+data/airbnb_test_labels.csv
+
 # Local output
 outputs/
 *.log

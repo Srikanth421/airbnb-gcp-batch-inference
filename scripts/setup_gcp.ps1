@@ -13,7 +13,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
-$CsvPath = Join-Path $ProjectRoot "data\Airbnb.csv"
+$CsvPath = Join-Path $ProjectRoot "data\airbnb_inference.csv"
 $SchemaPath = Join-Path $ProjectRoot "sql\bigquery_schema.json"
 $QueryPath = Join-Path $ProjectRoot "sql\inference_query.sql"
 $ServiceAccount = "$ServiceAccountName@$ProjectId.iam.gserviceaccount.com"
@@ -62,13 +62,13 @@ if ($LASTEXITCODE -ne 0) {
     Assert-LastExitCode "Creating the BigQuery dataset"
 }
 
-Write-Host "Loading data\Airbnb.csv into $ProjectId.$Dataset.airbnb_raw"
+Write-Host "Loading the label-free scoring batch into $ProjectId.$Dataset.airbnb_inference"
 bq load `
     --project_id=$ProjectId `
     --replace `
     --source_format=CSV `
     --skip_leading_rows=1 `
-    "$ProjectId`:$Dataset.airbnb_raw" `
+    "$ProjectId`:$Dataset.airbnb_inference" `
     $CsvPath `
     $SchemaPath
 Assert-LastExitCode "Loading the BigQuery table"
@@ -117,7 +117,7 @@ Assert-LastExitCode "Publishing the inference query"
 
 Write-Host ""
 Write-Host "Setup complete."
-Write-Host "BigQuery table: $ProjectId.$Dataset.airbnb_raw"
+Write-Host "BigQuery table: $ProjectId.$Dataset.airbnb_inference"
 Write-Host "Query:          gs://$Bucket/config/inference_query.sql"
 Write-Host "Service account: $ServiceAccount"
 Write-Host "Next: place the Colab artifacts in artifacts\ and run scripts\build_and_deploy_job.ps1."

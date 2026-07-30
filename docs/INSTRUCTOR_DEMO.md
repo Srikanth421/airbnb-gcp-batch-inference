@@ -5,7 +5,8 @@ only edit the query, run the job, and inspect the managed resources.
 
 ## Before class
 
-1. Run the Colab notebook and place both downloaded artifacts in `artifacts/`.
+1. Run the Colab notebook, place the two model files in `artifacts/`, and place
+   `airbnb_inference.csv` in `data/`. Keep `airbnb_test_labels.csv` local.
 2. Authenticate: `gcloud auth login` and `gcloud auth application-default login`.
 3. Select a billing-enabled project and create a globally unique bucket name.
 4. Run the setup and deployment scripts from the repository root.
@@ -23,8 +24,9 @@ production runtime does not retrain.
 
 ### Minute 2–4: inspect the data
 
-Open BigQuery and preview `model_demo.airbnb_raw`. Point out that `log_price`
-exists for historical evaluation, but the inference query does not select it.
+Open BigQuery and preview `model_demo.airbnb_inference`. Point out that
+`log_price` is absent from the table—not merely omitted by the query. The
+held-out labels remain local and separate from production inference.
 
 ### Minute 4–6: choose the inference batch
 

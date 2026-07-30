@@ -24,9 +24,18 @@ Use a personal sandbox project. Do not use a company production project.
 5. Download:
    - `model_pipeline_v1.joblib`
    - `model_metadata_v1.json`
-6. Put both files in the repository's `artifacts/` directory.
+   - `airbnb_inference.csv`
+   - `airbnb_test_labels.csv`
+6. Put both model files in `artifacts/`.
+7. Put `airbnb_inference.csv` in `data/`.
+8. Keep `airbnb_test_labels.csv` local. Do not upload it to the inference
+   table.
 
-The model file is intentionally not committed. Every student creates their own.
+The notebook uses a deterministic 70% training, 15% validation, and 15% test
+split. Candidate selection uses validation data only. The selected estimator is
+refit on training + validation, then evaluated once on test data. The model and
+generated split files are intentionally not committed; every student creates
+their own.
 
 ## Part 2: prepare Google Cloud
 
@@ -62,6 +71,10 @@ PowerShell:
 ```powershell
 .\scripts\setup_gcp.ps1 -ProjectId $ProjectId -Bucket $Bucket
 ```
+
+The setup script loads only `data/airbnb_inference.csv` into
+`model_demo.airbnb_inference`. That table contains IDs and model features but
+does not contain `log_price`.
 
 ## Part 3: build and deploy
 

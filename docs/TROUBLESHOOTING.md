@@ -7,6 +7,10 @@ Run the notebook and place these exact files in `artifacts/`:
 - `model_pipeline_v1.joblib`
 - `model_metadata_v1.json`
 
+If `setup_gcp` reports a missing CSV, also place the notebook-generated
+`airbnb_inference.csv` in `data/`. Do not substitute the complete
+`Airbnb.csv`; it contains the target and rows used for model development.
+
 ## Permission denied in BigQuery
 
 Confirm the Cloud Run Job uses

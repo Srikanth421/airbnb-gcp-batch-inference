@@ -2,13 +2,14 @@
 
 A forkable teaching project that shows the full lifecycle of a tabular machine-learning model:
 
-1. train and evaluate a preprocessing + regression pipeline in Google Colab;
-2. serialize the complete fitted pipeline with `joblib`;
-3. load Airbnb feature records into BigQuery;
-4. edit the SQL that selects a scoring batch;
-5. execute a containerized Cloud Run Job;
-6. write versioned prediction files to Cloud Storage;
-7. inspect the execution in Cloud Logging.
+1. create deterministic training, validation, and held-out test partitions;
+2. select a model on validation data and evaluate test data once;
+3. serialize the complete fitted pipeline with `joblib`;
+4. load a label-free scoring batch into BigQuery;
+5. edit the SQL that selects rows from that batch;
+6. execute a containerized Cloud Run Job;
+7. write versioned prediction files to Cloud Storage;
+8. inspect the execution in Cloud Logging.
 
 This project intentionally uses **batch inference**, not Streamlit and not an online prediction API.
 
@@ -18,9 +19,15 @@ This project intentionally uses **batch inference**, not Streamlit and not an on
 Airbnb.csv
    │
    ├── Colab training notebook
-   │      └── artifacts/model_pipeline_v1.joblib
+   │      ├── 70% training
+   │      ├── 15% validation
+   │      └── 15% held-out test
+   │             ├── airbnb_test_labels.csv (kept local)
+   │             └── airbnb_inference.csv (features only)
    │
-   └── BigQuery: airbnb_raw
+   ├── artifacts/model_pipeline_v1.joblib
+   │
+   └── BigQuery: airbnb_inference
              │
              ├── SQL query template in Cloud Storage
              ▼
@@ -43,7 +50,8 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the detailed request and pe
 ```text
 .
 ├── data/
-│   └── Airbnb.csv
+│   ├── Airbnb.csv
+│   └── airbnb_inference.csv (generated and ignored)
 ├── notebooks/
 │   └── 01_train_airbnb_model_colab.ipynb
 ├── artifacts/
@@ -73,13 +81,19 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the detailed request and pe
 1. Open `notebooks/01_train_airbnb_model_colab.ipynb` in Colab.
 2. Upload `data/Airbnb.csv` when prompted.
 3. Run all cells.
-4. Review train/test metrics for Random Forest and tuned XGBoost.
+4. Review validation metrics used for model selection and the single held-out
+   test evaluation.
 5. Download:
    - `model_pipeline_v1.joblib`
    - `model_metadata_v1.json`
-6. Place both files in `artifacts/`.
+   - `airbnb_inference.csv`
+   - `airbnb_test_labels.csv`
+6. Place the model files in `artifacts/` and `airbnb_inference.csv` in `data/`.
+   Keep `airbnb_test_labels.csv` local; it is not an inference input.
 
 The saved object is the **complete pipeline**: imputation, scaling, categorical encoding, and the fitted regressor.
+The exported inference CSV contains the held-out test IDs and features, but no
+`log_price`.
 
 ### Part B — prepare GCP
 
@@ -96,7 +110,8 @@ Choose PowerShell on Windows or Bash in Cloud Shell/Linux.
 The setup:
 
 - enables the required Google Cloud APIs;
-- creates a BigQuery dataset and loads `Airbnb.csv`;
+- creates a BigQuery dataset and loads the label-free
+  `data/airbnb_inference.csv`;
 - creates the Cloud Storage output bucket;
 - creates an Artifact Registry repository;
 - creates a least-purpose service account for the inference job;
@@ -195,7 +210,7 @@ run the same deployed image again without rebuilding it.
 ### Step 4 — BigQuery selects the inference batch
 
 The rendered query reads the required property features from
-`model_demo.airbnb_raw`. Its `WHERE`, `ORDER BY`, and `LIMIT` clauses determine
+`model_demo.airbnb_inference`. Its `WHERE`, `ORDER BY`, and `LIMIT` clauses determine
 which properties are scored.
 
 The job then verifies that:
@@ -204,8 +219,8 @@ The job then verifies that:
 - every required feature column is present;
 - every row has a property `id`.
 
-The historical `log_price` target is deliberately excluded from the inference
-query.
+The BigQuery inference table has no `log_price` column. The labels remain in a
+separate local file and cannot accidentally enter the model input.
 
 ### Step 5 — The serialized pipeline scores the rows
 

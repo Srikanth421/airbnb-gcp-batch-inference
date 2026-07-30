@@ -11,7 +11,7 @@ SELECT
   review_scores_rating,
   bedrooms,
   beds
-FROM `{{PROJECT_ID}}.{{BQ_DATASET}}.airbnb_raw`
+FROM `{{PROJECT_ID}}.{{BQ_DATASET}}.airbnb_inference`
 WHERE accommodates BETWEEN 1 AND 12
   AND bedrooms IS NOT NULL
 ORDER BY id

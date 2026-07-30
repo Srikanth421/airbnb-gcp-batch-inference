@@ -11,7 +11,7 @@ tier eligibility vary by account and can change.
 
 | Service | Usage in this project | Cost control |
 |---|---|---|
-| BigQuery | A query scans a small, 74,111-row table. | Keep the selected column list narrow. `LIMIT` limits returned rows but does not by itself reduce bytes scanned. |
+| BigQuery | A query scans the small, held-out scoring table (approximately 15% of the 74,111-row dataset). | Keep the selected column list narrow. `LIMIT` limits returned rows but does not by itself reduce bytes scanned. |
 | Cloud Run Jobs | One 1-vCPU, 2-GiB task for each execution, billed for at least one minute. | Run only on demand and delete the job after the lab. |
 | Cloud Build | Builds the Docker image. | Build once before class; do not rebuild for SQL-only changes. |
 | Artifact Registry | Stores the built image. | Delete the demo repository after the course. |
