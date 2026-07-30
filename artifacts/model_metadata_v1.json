@@ -1,0 +1,59 @@
+{
+  "model_version": "1.0",
+  "selected_model": "TunedXGBoost",
+  "target": "log_price",
+  "target_transform_for_output": "exp",
+  "features": [
+    "room_type",
+    "accommodates",
+    "bathrooms",
+    "cancellation_policy",
+    "cleaning_fee",
+    "instant_bookable",
+    "review_scores_rating",
+    "bedrooms",
+    "beds"
+  ],
+  "numeric_features": [
+    "accommodates",
+    "bathrooms",
+    "review_scores_rating",
+    "bedrooms",
+    "beds"
+  ],
+  "categorical_features": [
+    "room_type",
+    "cancellation_policy",
+    "cleaning_fee",
+    "instant_bookable"
+  ],
+  "split_random_state": 42,
+  "training_rows": 51877,
+  "validation_rows": 11117,
+  "test_rows": 11117,
+  "refit_rows": 62994,
+  "validation_metrics": [
+    {
+      "model": "TunedXGBoost",
+      "train_rmse": 0.4517183744687175,
+      "validation_rmse": 0.4779838930832534,
+      "train_r2": 0.6042817574778019,
+      "validation_r2": 0.5563997125680239
+    },
+    {
+      "model": "RandomForest",
+      "train_rmse": 0.43043674881426214,
+      "validation_rmse": 0.4896552704867479,
+      "train_r2": 0.6406900505730073,
+      "validation_r2": 0.5344716205758976
+    }
+  ],
+  "final_test_metrics": {
+    "test_rmse": 0.4746026950085305,
+    "test_r2": 0.55799461810135
+  },
+  "python_version": "3.12.13",
+  "pandas_version": "2.2.2",
+  "scikit_learn_version": "1.6.1",
+  "xgboost_version": "2.1.4"
+}
