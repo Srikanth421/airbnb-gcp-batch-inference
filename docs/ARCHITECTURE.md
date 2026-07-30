@@ -5,21 +5,22 @@ application.
 
 ```text
 Training (Colab)
-Airbnb.csv -> preprocessing + regression pipeline -> joblib + metadata
-                                                     |
-                                                     v
-Deployment                                        Docker image
-                                                     |
-                                                     v
-Inference query in GCS -> Cloud Run Job -> BigQuery -> predictions -> GCS CSV
+Airbnb.csv -> 70% train / 15% validation / 15% test
+                  |                         |
+                  |                         +-> test labels (kept local)
+                  |                         +-> label-free inference CSV -> BigQuery
+                  v
+        preprocessing + regression pipeline -> joblib + metadata -> Docker image
+
+Inference query in GCS -> Cloud Run Job -> BigQuery features -> predictions -> GCS CSV
 ```
 
 ## Components
 
 | Component | Responsibility |
 |---|---|
-| Colab notebook | Trains, evaluates, serializes, and verifies the complete preprocessing and model pipeline. |
-| BigQuery | Stores the inference source rows. |
+| Colab notebook | Splits data, selects on validation, evaluates test once, serializes the pipeline, and exports a label-free scoring batch. |
+| BigQuery | Stores only held-out inference IDs and features; it has no target column. |
 | Cloud Storage `config/` | Stores the editable SQL query used by the next execution. |
 | Artifact Registry | Stores the immutable inference container image. |
 | Cloud Run Job | Runs one finite inference task and exits. |
@@ -37,6 +38,10 @@ Streamlit application is required.
 Training and inference deliberately use different runtimes:
 
 - Colab is convenient for interactive exploration and model training.
+- Candidate models see training data; validation selects the winner; test
+  labels are used once for final evaluation.
+- The selected model is refit on training + validation data, never test data.
+- Only held-out test features are exported to the classroom inference table.
 - The container is deterministic and contains only what production inference
   needs.
 - The serialized scikit-learn pipeline contains preprocessing and the

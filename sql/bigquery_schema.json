@@ -8,6 +8,5 @@
   {"name": "instant_bookable", "type": "STRING", "mode": "NULLABLE"},
   {"name": "review_scores_rating", "type": "FLOAT", "mode": "NULLABLE"},
   {"name": "bedrooms", "type": "FLOAT", "mode": "NULLABLE"},
-  {"name": "beds", "type": "FLOAT", "mode": "NULLABLE"},
-  {"name": "log_price", "type": "FLOAT", "mode": "NULLABLE"}
+  {"name": "beds", "type": "FLOAT", "mode": "NULLABLE"}
 ]

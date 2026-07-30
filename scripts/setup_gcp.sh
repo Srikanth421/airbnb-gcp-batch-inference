@@ -43,8 +43,8 @@ bq load \
   --replace \
   --source_format=CSV \
   --skip_leading_rows=1 \
-  "${PROJECT_ID}:${DATASET}.airbnb_raw" \
-  "${PROJECT_ROOT}/data/Airbnb.csv" \
+  "${PROJECT_ID}:${DATASET}.airbnb_inference" \
+  "${PROJECT_ROOT}/data/airbnb_inference.csv" \
   "${PROJECT_ROOT}/sql/bigquery_schema.json"
 
 if ! gcloud artifacts repositories describe "${REPOSITORY}" \
@@ -80,6 +80,6 @@ gcloud storage cp \
   "gs://${BUCKET}/config/inference_query.sql"
 
 echo "Setup complete."
-echo "BigQuery table: ${PROJECT_ID}.${DATASET}.airbnb_raw"
+echo "BigQuery table: ${PROJECT_ID}.${DATASET}.airbnb_inference"
 echo "Query: gs://${BUCKET}/config/inference_query.sql"
 echo "Next: add the Colab artifacts and run build_and_deploy_job.sh."
